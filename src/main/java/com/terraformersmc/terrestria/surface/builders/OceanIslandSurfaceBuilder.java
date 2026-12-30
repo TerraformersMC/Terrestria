@@ -15,6 +15,7 @@ import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.Noises;
+import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
 import net.minecraft.world.level.levelgen.synth.Noise;
 
 public class OceanIslandSurfaceBuilder extends BiolithSurfaceBuilder {
@@ -37,7 +38,8 @@ public class OceanIslandSurfaceBuilder extends BiolithSurfaceBuilder {
 	}
 
 	@Override
-	public void generateLate(BiomeManager biomeAccess, BlockColumn column, RandomSource rand, ChunkAccess chunk, Biome biome, int x, int z, int vHeight, int seaLevel, int surfaceMinY) {
+	public void generateLate(MaterialRuleContext ruleContext, BlockColumn column, RandomSource rand, ChunkAccess chunk, Biome biome, int x, int z, int vHeight) {
+		int seaLevel = ruleContext.getSeaLevel();
 		ServerLevel overworld = TerrestriaSurfaceBuilders.getOverworld();
 		if (overworld == null) {
 			throw new IllegalStateException("Overworld does not exist during Overworld surface generation...");
@@ -49,7 +51,7 @@ public class OceanIslandSurfaceBuilder extends BiolithSurfaceBuilder {
 		// We can't trust the provided vHeight because we need the ocean floor instead of surface.
 		vHeight = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 0xf, z & 0xf);
 		int top = seaLevel + ISLAND_HEIGHT + (int) (NOISE_SCALE * surface.get(x, seaLevel, z));
-		int delta = Mth.clamp(top - vHeight, 0, 128);
+		int delta = Math.clamp(top - vHeight, 0, 128);
 
 		// Work around noise-adapting structures (like villages)...
 		if (vHeight >= seaLevel - 2) {
@@ -57,8 +59,9 @@ public class OceanIslandSurfaceBuilder extends BiolithSurfaceBuilder {
 		}
 
 		// Delta is how much we are raising the surface.  Reduce it as we approach the edge of the island biome.
-		int borderAdjustment = BiomePerimeters.getOrCreateInstance(biome, 40)
-				.getPerimeterDistance(biomeAccess, new BlockPos(x, seaLevel, z));
+		int borderAdjustment = BiomePerimeters
+				.getOrCreateInstance(biome, 40)
+				.getPerimeterDistance(chunk::getBiome, new BlockPos(x, seaLevel, z));
 		if (borderAdjustment < 32) {
 			delta = delta * borderAdjustment / 32;
 		}
@@ -94,7 +97,7 @@ public class OceanIslandSurfaceBuilder extends BiolithSurfaceBuilder {
 							// Raise the beach level in some interior locations.
 							column.setBlock(y, surfaceBias ? rand.nextFloat() > 0.78D ? lowMaterial : beachMaterial : underwaterMaterial);
 						} else {
-							column.setBlock(y, Blocks.AIR.defaultBlockState());
+							//column.setBlock(y, Blocks.AIR.defaultBlockState());
 						}
 					} else {
 						// In this case we are generating island off-shore (ocean).

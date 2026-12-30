@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
 
 public class DuneSurfaceBuilder extends BiolithSurfaceBuilder {
 	private static final OpenSimplexNoise NOISE = new OpenSimplexNoise(3445);
@@ -22,15 +23,16 @@ public class DuneSurfaceBuilder extends BiolithSurfaceBuilder {
 	}
 
 	@Override
-	public void generateLate(BiomeManager biomeAccess, BlockColumn column, RandomSource rand, ChunkAccess chunk, Biome biome, int x, int z, int vHeight, int seaLevel, int surfaceMinY) {
+	public void generateLate(MaterialRuleContext ruleContext, BlockColumn column, RandomSource rand, ChunkAccess chunk, Biome biome, int x, int z, int vHeight) {
 		vHeight = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 0xf, z & 0xf);
 		int y = vHeight - 8;
 
 		double height = (NOISE.sample(x * 0.01 , z * 0.015) * 30);
 
 		// Height is how much we are raising the surface.  Reduce it as we approach the edge of the Dunes biome.
-		int borderAdjustment = BiomePerimeters.getOrCreateInstance(biome, 20)
-				.getPerimeterDistance(biomeAccess, new BlockPos(x, 62, z));
+		int borderAdjustment = BiomePerimeters
+				.getOrCreateInstance(biome, 20)
+				.getPerimeterDistance(chunk::getBiome, new BlockPos(x, 62, z));
 		if (borderAdjustment < 16) {
 			height *= borderAdjustment / 16.0D;
 		}

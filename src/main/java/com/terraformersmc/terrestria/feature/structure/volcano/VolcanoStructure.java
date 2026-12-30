@@ -49,16 +49,17 @@ public class VolcanoStructure extends Structure {
 		int z = context.chunkPos().getMiddleBlockZ();
 		int y = context.chunkGenerator().getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
 		int seaLevel = context.chunkGenerator().getSeaLevel();
-		Holder<Biome> biome = context.biomeResolver()
+
+		Holder<Biome> biome = context.noiseBiomeResolver()
 				.getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z));
 
 		if (biome.is(TerrestriaBiomes.VOLCANIC_ISLAND)) {
 			Function<BlockPos, Holder<Biome>> getBiomeFunction = (BlockPos pos) ->
-				context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
+				context.noiseBiomeResolver().getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ()));
 
 			// Shore volcanoes at the edges and regular volcanoes in the center.
 			int distance = BiomePerimeters.getOrCreateInstance(
-					context.registryAccess().lookupOrThrow(Registries.BIOME).getValueOrThrow(TerrestriaBiomes.VOLCANIC_ISLAND), 40)
+					context.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(TerrestriaBiomes.VOLCANIC_ISLAND).value(), 40)
 					.getPerimeterDistance(getBiomeFunction, new BlockPos(x, seaLevel, z));
 
 			if (this.baseY < seaLevel - 10 && distance >= 20) {

@@ -12,6 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.NoiseColumn;
+import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
 
 public class CalderaSurfaceBuilder extends BiolithSurfaceBuilder {
 	private static final OpenSimplexNoise CALDERA_NOISE = new OpenSimplexNoise(27438);
@@ -32,9 +34,12 @@ public class CalderaSurfaceBuilder extends BiolithSurfaceBuilder {
 	}
 
 	@Override
-	public void generate(BiomeManager biomeAccess, BlockColumn column, RandomSource rand, ChunkAccess chunk, Biome biome, int x, int z, int vHeight, int seaLevel) {
+	public void generate(MaterialRuleContext ruleContext, NoiseColumn column, RandomSource rand, ChunkAccess chunk, Biome biome, int x, int z, int vHeight) {
+		int seaLevel = ruleContext.getSeaLevel();
 		int surfaceNoise = (int) (4.6D * CALDERA_NOISE.sample(x * 0.05D, z * 0.05D));
-		int inBiomeDistance = BiomePerimeters.getOrCreateInstance(biome, 80).getPerimeterDistance(biomeAccess, new BlockPos.MutableBlockPos(x, RIM_HEIGHT, z));
+		int inBiomeDistance = BiomePerimeters
+			.getOrCreateInstance(biome, 80)
+			.getPerimeterDistance(chunk::getBiome, new BlockPos.MutableBlockPos(x, RIM_HEIGHT, z));
 		int top;
 
 		// Re-sample vHeight so we match the surface even when we're in or abutting watery biomes.
@@ -71,38 +76,39 @@ public class CalderaSurfaceBuilder extends BiolithSurfaceBuilder {
 
 		// Update the column with our overrides.
 		for (int y = 0; y <= Math.max(Math.max(top, vHeight), LAKE_LEVEL); y++) {
+			BlockState existingState = column.getBlock(y);
 			// Don't mess with the deepslate transition.
-			if (column.getBlock(y).is(Blocks.DEEPSLATE)) {
+			if (existingState != null && existingState.is(Blocks.DEEPSLATE)) {
 				continue;
 			}
 
 			if (y < top - Math.abs(surfaceNoise)) {
-				column.setBlock(y, lowMaterial);
+				column.setFluid(y, lowMaterial); // TODO: Check if setFluid is some nasty bs or reasonable
 			} else if (inBiomeDistance < 56) {
 				// terrain
 				if (y < top) {
-					column.setBlock(y, midMaterial);
+					column.setFluid(y, midMaterial);
 				} else if (y == top) {
 					if (y < seaLevel - 1) {
-						column.setBlock(y, midMaterial);
+						column.setFluid(y, midMaterial);
 					} else {
-						column.setBlock(y, topMaterial);
+						column.setFluid(y, topMaterial);
 					}
 				} else {
 					if (y < seaLevel) {
-						column.setBlock(y, Blocks.WATER.defaultBlockState());
+						column.setFluid(y, Blocks.WATER.defaultBlockState());
 					} else {
-						column.setBlock(y, Blocks.AIR.defaultBlockState());
+						// Air is nothing
 					}
 				}
 			} else {
 				// lake sand
 				if (y <= top) {
-					column.setBlock(y, beachMaterial);
+					column.setFluid(y, beachMaterial);
 				} else if (y < LAKE_LEVEL) {
-					column.setBlock(y, Blocks.WATER.defaultBlockState());
+					column.setFluid(y, Blocks.WATER.defaultBlockState());
 				} else {
-					column.setBlock(y, Blocks.AIR.defaultBlockState());
+					// Air is nothing
 				}
 			}
 		}

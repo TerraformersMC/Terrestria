@@ -71,8 +71,8 @@ public class WoodBlocks {
 		this.colors = colors;
 		this.size = size;
 
-		this.blockSetType = BlockSetTypeBuilder.copyOf(BlockSetType.OAK).register(blockIds.id());
-		this.woodType = WoodTypeBuilder.copyOf(WoodType.OAK).register(blockIds.id(), this.blockSetType);
+		this.blockSetType = BlockSetTypeBuilder.copyOf(BlockSetType.DEFAULT_WOOD).build();
+		this.woodType = WoodTypeBuilder.copyOf(WoodType.OAK).build(blockIds.id(), this.blockSetType);
 
 		// register manufactured blocks
 
@@ -81,10 +81,10 @@ public class WoodBlocks {
 		stairs = TerrestriaRegistry.register(blockIds.stairs(), settings -> new StairBlock(planks.defaultBlockState(), settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_STAIRS).mapColor(colors.planks));
 		fence = TerrestriaRegistry.register(blockIds.fence(), FenceBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE).mapColor(colors.planks));
 		fenceGate = TerrestriaRegistry.register(blockIds.fenceGate(), settings -> new FenceGateBlock(WoodType.OAK, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE_GATE).mapColor(colors.planks));
-		door = TerrestriaRegistry.register(blockIds.door(), settings -> new DoorBlock(BlockSetType.OAK, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_DOOR).mapColor(colors.planks));
-		button = TerrestriaRegistry.register(blockIds.button(), settings -> new ButtonBlock(BlockSetType.OAK, 30, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_BUTTON).mapColor(colors.planks));
-		pressurePlate = TerrestriaRegistry.register(blockIds.pressurePlate(), settings -> new PressurePlateBlock(BlockSetType.OAK, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE).mapColor(colors.planks));
-		trapdoor = TerrestriaRegistry.register(blockIds.trapdoor(), settings -> new TrapDoorBlock(BlockSetType.OAK, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_TRAPDOOR).mapColor(colors.planks));
+		door = TerrestriaRegistry.register(blockIds.door(), settings -> new DoorBlock(BlockSetType.DEFAULT_WOOD, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_DOOR).mapColor(colors.planks));
+		button = TerrestriaRegistry.register(blockIds.button(), settings -> new ButtonBlock(BlockSetType.DEFAULT_WOOD, 30, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_BUTTON).mapColor(colors.planks));
+		pressurePlate = TerrestriaRegistry.register(blockIds.pressurePlate(), settings -> new PressurePlateBlock(BlockSetType.DEFAULT_WOOD, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE).mapColor(colors.planks));
+		trapdoor = TerrestriaRegistry.register(blockIds.trapdoor(), settings -> new TrapDoorBlock(BlockSetType.DEFAULT_WOOD, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_TRAPDOOR).mapColor(colors.planks));
 		shelf = TerrestriaRegistry.register(blockIds.shelf(), ShelfBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SHELF).mapColor(colors.planks));
 		sign = TerrestriaRegistry.registerSignBlock(blockIds.sign(), settings -> new StandingSignBlock(woodType, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_SIGN).mapColor(colors.planks));
 		wallSign = TerrestriaRegistry.registerSignBlock(blockIds.wallSign(), settings -> new WallSignBlock(woodType, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_WALL_SIGN).mapColor(colors.planks).overrideLootTable(sign.getLootTable()));
@@ -97,12 +97,12 @@ public class WoodBlocks {
 			leaves = TerrestriaRegistry.register(blockIds.leaves(), TerrestriaOptiLeavesBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(colors.leaves).isValidSpawn(TerrestriaBlocks::canSpawnOnLeaves).isSuffocating(TerrestriaBlocks::never).isViewBlocking(TerrestriaBlocks::never));
 		} else {
 			if (size.equals(LogSize.SMALL)) {
-				leaves = TerrestriaRegistry.register(blockIds.leaves(), settings -> new ExtendedLeavesBlock(0.01f, tintable ? Optional.empty() : Optional.of(ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, colors.leaves.col)), false, true, AmbientLeavesBlockSoundPlayer.noAmbientSound(), settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(colors.leaves).isValidSpawn(TerrestriaBlocks::canSpawnOnLeaves).isSuffocating(TerrestriaBlocks::never).isViewBlocking(TerrestriaBlocks::never));
+				leaves = TerrestriaRegistry.register(blockIds.leaves(), settings -> new ExtendedLeavesBlock(0.01f, tintable ? Optional.empty() : Optional.of(ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, colors.leaves.col)), false, true, Optional.empty(), settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(colors.leaves).isValidSpawn(TerrestriaBlocks::canSpawnOnLeaves).isSuffocating(TerrestriaBlocks::never).isViewBlocking(TerrestriaBlocks::never));
 			} else {
 				if (tintable) {
 					leaves = TerrestriaRegistry.register(blockIds.leaves(), settings -> new TintedParticleLeavesBlock(0.01f, settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(colors.leaves).isValidSpawn(TerrestriaBlocks::canSpawnOnLeaves).isSuffocating(TerrestriaBlocks::never).isViewBlocking(TerrestriaBlocks::never));
 				} else {
-					leaves = TerrestriaRegistry.register(blockIds.leaves(), settings -> new ColoredParticleLeavesBlock(0.01f, colors.leaves.col, AmbientLeavesBlockSoundPlayer.noAmbientSound(), settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(colors.leaves).isValidSpawn(TerrestriaBlocks::canSpawnOnLeaves).isSuffocating(TerrestriaBlocks::never).isViewBlocking(TerrestriaBlocks::never));
+					leaves = TerrestriaRegistry.register(blockIds.leaves(), settings -> new ColoredParticleLeavesBlock(0.01f, colors.leaves.col, Optional.empty(), settings), BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(colors.leaves).isValidSpawn(TerrestriaBlocks::canSpawnOnLeaves).isSuffocating(TerrestriaBlocks::never).isViewBlocking(TerrestriaBlocks::never));
 				}
 			}
 		}

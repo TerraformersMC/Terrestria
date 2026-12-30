@@ -9,6 +9,7 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
 
 public class CanyonSurfaceBuilder extends BiolithSurfaceBuilder {
 	private static final OpenSimplexNoise CLIFF_NOISE = new OpenSimplexNoise(346987);
@@ -51,7 +52,7 @@ public class CanyonSurfaceBuilder extends BiolithSurfaceBuilder {
 		// Domain transformation:
 		// [0.0, 1.0] -> [0, 60]
 
-		noise = Mth.clamp(noise, 0, 1);
+		noise = Math.clamp(noise, 0, 1);
 		noise *= 60;
 
 		int height = 1;
@@ -92,7 +93,8 @@ public class CanyonSurfaceBuilder extends BiolithSurfaceBuilder {
 	}
 
 	@Override
-	public void generateLate(BiomeManager biomeAccess, BlockColumn column, RandomSource rand, ChunkAccess chunk, Biome biome, int x, int z, int vHeight, int seaLevel, int surfaceMinY) {
+	public void generateLate(MaterialRuleContext ruleContext, BlockColumn column, RandomSource rand, ChunkAccess chunk, Biome surfaceBiome, int x, int z, int vHeight) {
+		int seaLevel = ruleContext.getSeaLevel();
 		if (vHeight < seaLevel + 5) {
 			// In the future make this dig down instead
 			// This will break some stuff like water flowing down so it may need an edge biome first

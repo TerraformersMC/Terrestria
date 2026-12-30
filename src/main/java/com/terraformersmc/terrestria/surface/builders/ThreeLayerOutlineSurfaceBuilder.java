@@ -10,6 +10,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.NoiseColumn;
+import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
 
 public class ThreeLayerOutlineSurfaceBuilder extends BiolithSurfaceBuilder {
 	private static final OpenSimplexNoise TLO_NOISE = new OpenSimplexNoise(8675309);
@@ -35,20 +37,23 @@ public class ThreeLayerOutlineSurfaceBuilder extends BiolithSurfaceBuilder {
 	}
 
 	@Override
-	public void generate(BiomeManager biomeAccess, BlockColumn column, RandomSource rand, ChunkAccess chunk, Biome biome, int x, int z, int vHeight, int seaLevel) {
+	public void generate(MaterialRuleContext ruleContext, NoiseColumn column, RandomSource rand, ChunkAccess chunk, Biome biome, int x, int z, int vHeight) {
 		double noise = TLO_NOISE.sample(x, z);
 		int run = -1;
 
 		for (int y = vHeight; y >= 0; --y) {
-			Block currentBlock = column.getBlock(y).getBlock();
+			BlockState currentState = column.getBlock(y);
+			if(currentState == null) continue;
+
+			Block currentBlock = currentState.getBlock();
 			++run;
 
 			if (currentBlock == Blocks.WATER) {
 				run = -2;
-				column.setBlock(y, Blocks.WATER.defaultBlockState());
+				column.setFluid(y, Blocks.WATER.defaultBlockState()); // TODO: Check if setFluid is some nasty bs or reasonable
 			} else if (currentBlock == Blocks.AIR) {
 				run = -1;
-				column.setBlock(y, Blocks.AIR.defaultBlockState());
+				//column.setFluid(y, Blocks.AIR.defaultBlockState());
 			} else if (currentBlock == Blocks.STONE) {
 				BlockState stateToSet;
 				if (run == 0) {
@@ -67,7 +72,7 @@ public class ThreeLayerOutlineSurfaceBuilder extends BiolithSurfaceBuilder {
 				} else {
 					stateToSet = STONE;
 				}
-				column.setBlock(y, stateToSet);
+				column.setFluid(y, stateToSet);
 			}
 		}
 	}
