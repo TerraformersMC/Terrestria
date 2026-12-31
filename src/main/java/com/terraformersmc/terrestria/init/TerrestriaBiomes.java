@@ -149,7 +149,7 @@ public class TerrestriaBiomes {
 	// Copied from Minecraft
 	private static int getSkyColor(float temperature) {
 		float f = temperature / 3.0F;
-		f = Mth.clamp(f, -1.0F, 1.0F);
+		f = Math.clamp(f, -1.0F, 1.0F);
 		return Mth.hsvToRgb(0.62222224F - f * 0.05F, 0.5F + f * 0.1F, 1.0F);
 	}
 }

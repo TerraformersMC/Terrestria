@@ -18,9 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(WalkNodeEvaluator.class)
 public class MixinWalkNodeEvaluator {
-	@Inject(method = "getPathTypeFromState",
-			at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/block/Blocks;CACTUS:Lnet/minecraft/world/level/block/Block;"),
-			cancellable = true)
+
+	@Inject(
+		method = "getPathTypeFromState",
+		at = @At("HEAD"),
+		cancellable = true
+	)
 	private static void terrestria$preventPathingIntoCustomCactuses(BlockGetter blockView, BlockPos blockPos, CallbackInfoReturnable<PathType> cir) {
 		BlockState state = blockView.getBlockState(blockPos);
 

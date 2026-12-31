@@ -12,7 +12,7 @@ import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -29,7 +29,7 @@ public class SaguaroCactusBlock extends BareSmallLogBlock {
 		return BlockBehaviour.Properties.of()
 				.mapColor(color)
 				.strength(0.4F)
-				.sound(SoundType.WOOL)
+				.sound(BlockSoundSets.WOOL)
 				.pushReaction(PushReaction.POPPED);
 	}
 
@@ -37,7 +37,7 @@ public class SaguaroCactusBlock extends BareSmallLogBlock {
 		return BlockBehaviour.Properties.of()
 				.mapColor((state) -> state.getValue(UP) ? flesh : skin)
 				.strength(0.4F)
-				.sound(SoundType.WOOL)
+				.sound(BlockSoundSets.WOOL)
 				.pushReaction(PushReaction.POPPED);
 	}
 
