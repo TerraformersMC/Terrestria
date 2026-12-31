@@ -50,10 +50,9 @@ public class ThreeLayerOutlineSurfaceBuilder extends BiolithSurfaceBuilder {
 
 			if (currentBlock == Blocks.WATER) {
 				run = -2;
-				column.setFluid(y, Blocks.WATER.defaultBlockState()); // TODO: Check if setFluid is some nasty bs or reasonable
+				column.setFluid(y, Blocks.WATER.defaultBlockState()); // setFluid for solid blocks looks hacky but it work's perfectly lol
 			} else if (currentBlock == Blocks.AIR) {
 				run = -1;
-				//column.setFluid(y, Blocks.AIR.defaultBlockState());
 			} else if (currentBlock == Blocks.STONE) {
 				BlockState stateToSet;
 				if (run == 0) {

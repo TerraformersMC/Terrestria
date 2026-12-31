@@ -8,10 +8,12 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Objects;
+import java.util.function.Function;
 
 public class TerrestriaSurfaceBuilders {
 	private static final HashMap<Identifier, BiolithSurfaceBuilder> builders = new HashMap<>(8);
@@ -62,4 +64,21 @@ public class TerrestriaSurfaceBuilders {
 	public static @Nullable ServerLevel getOverworld() {
 		return OVERWORLD;
 	}
+
+	public static int findOceanFloorHeight(Function<Integer, BlockState> blockGetter, int initialHeight, int seaLevel, int minY) {
+		// Workaround because heightmap is not available... Maybe there is a better solution?
+		int startY = Math.max(initialHeight, seaLevel + 1);
+
+		for (int y = startY; y >= minY; y--) {
+			BlockState state = blockGetter.apply(y);
+			if(state == null) continue;
+
+			if (state.isSolid() && state.getFluidState().isEmpty()) {
+				return y + 1;
+			}
+		}
+
+		return initialHeight;
+	}
+
 }

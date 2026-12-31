@@ -6,12 +6,10 @@ import com.terraformersmc.terraform.noise.api.OpenSimplexNoise;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
 
@@ -37,13 +35,16 @@ public class CalderaSurfaceBuilder extends BiolithSurfaceBuilder {
 	public void generate(MaterialRuleContext ruleContext, NoiseColumn column, RandomSource rand, ChunkAccess chunk, Biome biome, int x, int z, int vHeight) {
 		int seaLevel = ruleContext.getSeaLevel();
 		int surfaceNoise = (int) (4.6D * CALDERA_NOISE.sample(x * 0.05D, z * 0.05D));
+
 		int inBiomeDistance = BiomePerimeters
 			.getOrCreateInstance(biome, 80)
 			.getPerimeterDistance(chunk::getBiome, new BlockPos.MutableBlockPos(x, RIM_HEIGHT, z));
 		int top;
 
 		// Re-sample vHeight so we match the surface even when we're in or abutting watery biomes.
-		vHeight = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 0xf, z & 0xf);
+		//vHeight = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 0xf, z & 0xf);
+		// Workaround... unfortunately the heightmap is always -65
+		vHeight = TerrestriaSurfaceBuilders.findOceanFloorHeight(column::getBlock, vHeight, ruleContext.getSeaLevel(), chunk.getMinY());
 
 		if (inBiomeDistance <= 16) {
 			// Slope (up?) to rim
@@ -83,7 +84,7 @@ public class CalderaSurfaceBuilder extends BiolithSurfaceBuilder {
 			}
 
 			if (y < top - Math.abs(surfaceNoise)) {
-				column.setFluid(y, lowMaterial); // TODO: Check if setFluid is some nasty bs or reasonable
+				column.setFluid(y, lowMaterial); // setFluid for solid blocks looks hacky but it work's perfectly lol
 			} else if (inBiomeDistance < 56) {
 				// terrain
 				if (y < top) {
@@ -97,9 +98,7 @@ public class CalderaSurfaceBuilder extends BiolithSurfaceBuilder {
 				} else {
 					if (y < seaLevel) {
 						column.setFluid(y, Blocks.WATER.defaultBlockState());
-					} else {
-						// Air is nothing
-					}
+					} // Else air
 				}
 			} else {
 				// lake sand
@@ -107,9 +106,7 @@ public class CalderaSurfaceBuilder extends BiolithSurfaceBuilder {
 					column.setFluid(y, beachMaterial);
 				} else if (y < LAKE_LEVEL) {
 					column.setFluid(y, Blocks.WATER.defaultBlockState());
-				} else {
-					// Air is nothing
-				}
+				} // Else air
 			}
 		}
 	}

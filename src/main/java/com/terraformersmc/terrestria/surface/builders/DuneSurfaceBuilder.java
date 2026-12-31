@@ -6,11 +6,9 @@ import com.terraformersmc.terraform.noise.api.OpenSimplexNoise;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.material.MaterialRuleContext;
 
 public class DuneSurfaceBuilder extends BiolithSurfaceBuilder {
@@ -24,7 +22,9 @@ public class DuneSurfaceBuilder extends BiolithSurfaceBuilder {
 
 	@Override
 	public void generateLate(MaterialRuleContext ruleContext, BlockColumn column, RandomSource rand, ChunkAccess chunk, Biome biome, int x, int z, int vHeight) {
-		vHeight = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 0xf, z & 0xf);
+		//vHeight = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 0xf, z & 0xf);
+		// Workaround... unfortunately the heightmap is always -65
+		vHeight = TerrestriaSurfaceBuilders.findOceanFloorHeight(column::getBlock, vHeight, ruleContext.getSeaLevel(), chunk.getMinY());
 		int y = vHeight - 8;
 
 		double height = (NOISE.sample(x * 0.01 , z * 0.015) * 30);
